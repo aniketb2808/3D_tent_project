@@ -1,1 +1,0 @@
-# 3D_tent_project
