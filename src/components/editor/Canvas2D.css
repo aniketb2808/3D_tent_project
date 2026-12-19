@@ -8,7 +8,10 @@
   background: white;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  visibility: visible !important;
+  /* Fill the editor-pane height so the wrapper grows with it */
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 /* Toolbar */
@@ -18,7 +21,7 @@
   flex-wrap: wrap;
   padding-bottom: 8px;
   border-bottom: 1px solid #e0e0e0;
-  visibility: visible !important;
+  flex-shrink: 0;
 }
 
 .toolbar-btn {
@@ -60,28 +63,38 @@
   background: #c82333;
 }
 
-/* Canvas Wrapper */
+/* Canvas Wrapper — the dashed "safe-zone" frame */
 .canvas-wrapper {
+  /* Grow to fill remaining height inside canvas-2d-container */
+  flex: 1;
+  min-height: 0;
+
+  /* Centre the canvas inside the dashed border */
   display: flex;
   justify-content: center;
   align-items: center;
+
   background: #fafafa;
-  border: 2px dashed #ddd;
+  border: 2px dashed #ccc;
   border-radius: 6px;
-  padding: 12px;
-  min-height: 420px;
-  flex: 1;
+
+  /* Clip anything that would otherwise overflow the dashed border */
+  overflow: hidden;
+
   position: relative;
 }
 
+/* The Fabric.js <canvas> element */
 .fabric-canvas {
+  display: block;
+  /* Never let Fabric's fixed pixel size break out of the wrapper */
+  max-width: 100%;
+  max-height: 100%;
   border: 1px solid #ddd;
   background: white;
   cursor: crosshair;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border-radius: 4px;
-  display: block;
-  max-width: 100%;
 }
 
 /* Canvas Info */
@@ -94,6 +107,7 @@
   border-radius: 4px;
   font-size: 12px;
   color: #666;
+  flex-shrink: 0;
 }
 
 /* Responsive */
@@ -110,14 +124,5 @@
   .toolbar-btn {
     padding: 6px 12px;
     font-size: 12px;
-  }
-
-  .canvas-wrapper {
-    min-height: 300px;
-  }
-
-  .fabric-canvas {
-    max-width: 100%;
-    height: auto;
   }
 }

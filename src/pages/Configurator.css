@@ -277,8 +277,9 @@
   flex: 1;
   display: flex !important;
   gap: var(--spacing-md);
+  /* Take up all remaining vertical space in configurator-main */
+  min-height: 0;
   overflow: hidden;
-  min-height: 400px;
   visibility: visible !important;
   background: transparent;
 }
@@ -286,15 +287,17 @@
 .editor-pane {
   display: flex !important;
   flex-direction: column;
-  gap: var(--spacing-sm);
+  gap: 0;
   background: var(--color-bg);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   border: 1px solid var(--color-border);
   visibility: visible !important;
-  min-height: 400px;
-  flex-basis: auto;
+  /* Stretch to fill editor-container height */
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
 }
 
 .editor-pane.full {

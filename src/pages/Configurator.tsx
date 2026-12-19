@@ -160,7 +160,7 @@ export function Configurator() {
                   <h3>2D Design Editor</h3>
                   <small>Drag to move • Scroll to resize • Click to select</small>
                 </div>
-                <Canvas2D ref={fabricCanvasRef} width={500} height={400} />
+                <Canvas2D ref={fabricCanvasRef} />
               </div>
             )}
 
