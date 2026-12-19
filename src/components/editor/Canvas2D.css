@@ -8,6 +8,7 @@
   background: white;
   border-radius: 8px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  visibility: visible !important;
 }
 
 /* Toolbar */
@@ -17,6 +18,7 @@
   flex-wrap: wrap;
   padding-bottom: 8px;
   border-bottom: 1px solid #e0e0e0;
+  visibility: visible !important;
 }
 
 .toolbar-btn {
@@ -68,6 +70,8 @@
   border-radius: 6px;
   padding: 12px;
   min-height: 420px;
+  flex: 1;
+  position: relative;
 }
 
 .fabric-canvas {
@@ -76,6 +80,8 @@
   cursor: crosshair;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   border-radius: 4px;
+  display: block;
+  max-width: 100%;
 }
 
 /* Canvas Info */

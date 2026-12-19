@@ -17,62 +17,64 @@ interface Canvas2DProps {
   disabled?: boolean;
 }
 
-export const Canvas2D = forwardRef<any, Canvas2DProps>(function Canvas2D({ width = 800, height = 400, disabled = false }, ref) {
+export const Canvas2D = forwardRef<any, Canvas2DProps>(function Canvas2D({ width = 500, height = 400, disabled = false }, ref) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fabricCanvasRef = useRef<Canvas | null>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   
   const { configuration, addElement, updateElement, removeElement, setSelectedElement, ui } = useConfigStore();
   const [isInitialized, setIsInitialized] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Initialize Fabric.js canvas
+  // Initialize Fabric.js canvas - only once
   useEffect(() => {
-    if (!canvasRef.current || isInitialized) return;
+    if (!canvasRef.current) {
+      console.log('Canvas ref not ready');
+      return;
+    }
+
+    if (fabricCanvasRef.current) {
+      console.log('Canvas already initialized');
+      return;
+    }
 
     try {
-      console.log('Initializing Canvas2D with dimensions:', width, height);
+      console.log('Initializing Fabric canvas with dimensions:', width, 'x', height);
       
-      // Create Fabric canvas with explicit options
+      // Ensure canvas element has proper size
+      canvasRef.current.width = width;
+      canvasRef.current.height = height;
+
+      // Create Fabric canvas
       const fabricCanvas = new Canvas(canvasRef.current, {
-        width,
-        height,
+        width: width,
+        height: height,
         backgroundColor: '#f0f0f0',
         selection: true,
         preserveObjectStacking: true,
-        renderOnAddRemove: true,
-        enableRetinaScaling: true,
       });
-
-      // Ensure canvas is properly sized
-      canvasRef.current.style.display = 'block';
-      canvasRef.current.style.border = '1px solid #ddd';
 
       fabricCanvasRef.current = fabricCanvas;
 
-      // Handle object added
-      fabricCanvas.on('object:added', (e) => {
+      // Setup event handlers
+      fabricCanvas.on('object:added', (e: any) => {
         const obj = e.target as any;
         if (obj?.elementId) {
           setSelectedElement(obj.elementId);
-          console.log('Object added:', obj.elementId);
         }
       });
 
-      // Handle object modification
       fabricCanvas.on('object:modified', () => {
         syncToStore();
       });
 
-      // Handle object selection change
-      fabricCanvas.on('selection:created', (e) => {
+      fabricCanvas.on('selection:created', (e: any) => {
         const obj = e.selected?.[0] as any;
         if (obj?.elementId) {
           setSelectedElement(obj.elementId);
         }
       });
 
-      fabricCanvas.on('selection:updated', (e) => {
+      fabricCanvas.on('selection:updated', (e: any) => {
         const obj = e.selected?.[0] as any;
         if (obj?.elementId) {
           setSelectedElement(obj.elementId);
@@ -83,208 +85,247 @@ export const Canvas2D = forwardRef<any, Canvas2DProps>(function Canvas2D({ width
         setSelectedElement(null);
       });
 
-      console.log('Canvas2D initialized successfully');
       setIsInitialized(true);
       setError(null);
-    } catch (error) {
-      console.error('Failed to initialize canvas:', error);
-      setError(String(error));
+      console.log('Canvas initialized successfully');
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      console.error('Canvas init error:', errorMsg);
+      setError(errorMsg);
     }
+  }, [setSelectedElement]);
 
-    return () => {
-      try {
-        fabricCanvasRef.current?.dispose();
-      } catch (e) {
-        console.error('Error disposing canvas:', e);
-      }
-    };
-  }, [isInitialized, setSelectedElement]);
-
-  // Load configuration elements into canvas
+  // Render elements from configuration
   useEffect(() => {
-    if (!fabricCanvasRef.current || !configuration) return;
+    if (!fabricCanvasRef.current) {
+      console.log('[Canvas2D] Fabric canvas not ready');
+      return;
+    }
 
-    const canvas = fabricCanvasRef.current;
+    if (!configuration) {
+      console.log('[Canvas2D] Configuration not available');
+      return;
+    }
 
-    // Clear canvas
-    canvas.clear();
-
-    // Add all elements from configuration
-    configuration.elements.forEach((element) => {
-      if (element.type === 'text') {
-        addTextToCanvas(canvas, element as TextElement);
-      } else if (element.type === 'image') {
-        addImageToCanvas(canvas, element as ImageElement);
-      }
-    });
-
-    canvas.renderAll();
-  }, [configuration?.elements.length]);
-
-  // Add text element to canvas
-  const addTextToCanvas = (canvas: Canvas, element: TextElement) => {
-    const text = new FabricText(element.content, {
-      left: element.position.x,
-      top: element.position.y,
-      fontSize: element.style.fontSize,
-      fontFamily: element.style.fontFamily,
-      fontWeight: element.style.fontWeight,
-      fill: element.style.color,
-      angle: element.style.rotation,
-    });
-
-    // Store element ID for syncing
-    (text as any).elementId = element.id;
-    canvas.add(text);
-  };
-
-  // Add image element to canvas
-  const addImageToCanvas = async (canvas: Canvas, element: ImageElement) => {
     try {
-      const img = new Image();
-      img.onload = () => {
-        const fabricImg = new FabricImage(img, {
-          left: element.position.x,
-          top: element.position.y,
-          width: element.dimensions.width,
-          height: element.dimensions.height,
-          angle: element.rotation,
-          opacity: element.opacity,
-        });
+      console.log('[Canvas2D] Starting render with', configuration.elements.length, 'elements');
+      
+      // Clear existing objects (keep background)
+      const objectsToRemove: any[] = [];
+      fabricCanvasRef.current.forEachObject((obj: any) => {
+        objectsToRemove.push(obj);
+      });
+      objectsToRemove.forEach(obj => fabricCanvasRef.current?.remove(obj));
+      console.log('[Canvas2D] Cleared', objectsToRemove.length, 'existing objects');
 
-        (fabricImg as any).elementId = element.id;
-        canvas.add(fabricImg);
-        canvas.renderAll();
-      };
-      img.src = element.src;
-    } catch (error) {
-      console.error('Failed to load image:', error);
+      // Add elements - proper error handling
+      configuration.elements.forEach((element, idx) => {
+        try {
+          if (element.type === 'text') {
+            const textEl = element as TextElement;
+            const text = new FabricText(textEl.content, {
+              left: textEl.position.x,
+              top: textEl.position.y,
+              fontSize: textEl.style.fontSize,
+              fontFamily: textEl.style.fontFamily,
+              fontWeight: textEl.style.fontWeight,
+              fill: textEl.style.color,
+              angle: textEl.style.rotation,
+            });
+            (text as any).elementId = textEl.id;
+            fabricCanvasRef.current?.add(text);
+            fabricCanvasRef.current?.renderAll();
+            console.log(`[Canvas2D] Text element ${idx} rendered`);
+          } else if (element.type === 'image') {
+            const imgEl = element as ImageElement;
+            console.log(`[Canvas2D] Loading image ${idx}: src length=${imgEl.src.length}`);
+            
+            const img = new Image();
+            
+            img.onload = () => {
+              try {
+                if (!fabricCanvasRef.current) {
+                  console.warn('[Canvas2D] Canvas destroyed while image loading');
+                  return;
+                }
+                const fabricImg = new FabricImage(img, {
+                  left: imgEl.position.x,
+                  top: imgEl.position.y,
+                  width: imgEl.dimensions.width,
+                  height: imgEl.dimensions.height,
+                  angle: imgEl.rotation,
+                  opacity: imgEl.opacity,
+                });
+                (fabricImg as any).elementId = imgEl.id;
+                fabricCanvasRef.current.add(fabricImg);
+                fabricCanvasRef.current.renderAll();
+                console.log(`[Canvas2D] Image ${idx} loaded and rendered`);
+              } catch (e) {
+                console.error('[Canvas2D] Error adding FabricImage:', e);
+              }
+            };
+            
+            img.onerror = (err) => {
+              console.error('[Canvas2D] Image load failed:', err);
+            };
+            
+            img.crossOrigin = 'anonymous';
+            img.src = imgEl.src;
+          }
+        } catch (e) {
+          console.error(`[Canvas2D] Error processing element ${idx}:`, e);
+        }
+      });
+
+      // Render all after adding elements
+      if (fabricCanvasRef.current) {
+        fabricCanvasRef.current.renderAll();
+        console.log('[Canvas2D] Final render complete');
+      }
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      console.error('[Canvas2D] Render error:', errorMsg);
+      setError(errorMsg);
     }
-  };
+  }, [configuration?.elements]);
 
-  // Sync canvas state back to store
+  // Sync canvas to store when modified
   const syncToStore = () => {
-    if (!fabricCanvasRef.current || !configuration) return;
+    try {
+      if (!fabricCanvasRef.current || !configuration) return;
 
-    const canvas = fabricCanvasRef.current;
-    const objects = canvas.getObjects();
+      fabricCanvasRef.current.forEachObject((obj: any) => {
+        const elementId = obj.elementId;
+        if (!elementId) return;
 
-    objects.forEach((obj: any) => {
-      const elementId = obj.elementId;
-      if (!elementId) return;
-
-      if (obj.type === 'text' || obj.constructor.name === 'FabricText') {
-        const updates: Partial<TextElement> = {
-          content: obj.text,
-          position: { x: obj.left || 0, y: obj.top || 0 },
-          style: {
-            fontSize: obj.fontSize || 20,
-            fontFamily: obj.fontFamily || 'Arial',
-            fontWeight: obj.fontWeight || 'normal',
-            color: obj.fill || '#000000',
-            rotation: obj.angle || 0,
-          },
-          dimensions: {
-            width: obj.width || 0,
-            height: obj.height || 0,
-          },
-        };
-        updateElement(elementId, updates);
-      } else if (obj.type === 'image' || obj.constructor.name === 'FabricImage') {
-        const updates: Partial<ImageElement> = {
-          position: { x: obj.left || 0, y: obj.top || 0 },
-          dimensions: {
-            width: obj.width || 0,
-            height: obj.height || 0,
-          },
-          rotation: obj.angle || 0,
-          opacity: obj.opacity || 1,
-        };
-        updateElement(elementId, updates);
-      }
-    });
-
-    // Trigger 3D sync if available
-    if ((window as any).onCanvas2DChange) {
-      (window as any).onCanvas2DChange();
+        try {
+          if (obj.type === 'text' || obj.constructor.name === 'FabricText') {
+            updateElement(elementId, {
+              position: { x: obj.left || 0, y: obj.top || 0 },
+              style: {
+                fontSize: obj.fontSize || 20,
+                fontFamily: obj.fontFamily || 'Arial',
+                fontWeight: obj.fontWeight || 'normal',
+                color: obj.fill || '#000000',
+                rotation: obj.angle || 0,
+              },
+            } as any);
+          } else if (obj.type === 'image' || obj.constructor.name === 'FabricImage') {
+            updateElement(elementId, {
+              position: { x: obj.left || 0, y: obj.top || 0 },
+              dimensions: {
+                width: obj.width || 0,
+                height: obj.height || 0,
+              },
+              rotation: obj.angle || 0,
+              opacity: obj.opacity || 1,
+            } as any);
+          }
+        } catch (e) {
+          console.warn('Error syncing object:', e);
+        }
+      });
+    } catch (err) {
+      console.error('Sync error:', err);
     }
   };
 
-  // Add new text element
-  const handleAddText = (text: string = 'Your text here') => {
-    if (!fabricCanvasRef.current || !configuration) return;
+  // Add text
+  const handleAddText = () => {
+    try {
+      if (!fabricCanvasRef.current || !configuration) {
+        setError('Canvas not ready');
+        return;
+      }
 
-    const elementId = generateElementId('text');
-    const textElement: TextElement = {
-      id: elementId,
-      type: 'text',
-      content: text,
-      position: { x: 50, y: 50 },
-      style: {
-        fontSize: 24,
-        fontFamily: 'Arial',
-        fontWeight: 'normal',
-        color: '#000000',
-        rotation: 0,
-      },
-      dimensions: { width: 200, height: 50 },
-    };
+      const elementId = generateElementId('text');
+      const textElement: TextElement = {
+        id: elementId,
+        type: 'text',
+        content: 'Double-click to edit',
+        position: { x: 50, y: 50 },
+        style: {
+          fontSize: 20,
+          fontFamily: 'Arial',
+          fontWeight: 'normal',
+          color: '#000000',
+          rotation: 0,
+        },
+        dimensions: { width: 200, height: 30 },
+      };
 
-    addElement(textElement);
-    addTextToCanvas(fabricCanvasRef.current, textElement);
-    fabricCanvasRef.current.renderAll();
+      addElement(textElement);
+      console.log('Text element added to store');
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      console.error('Error adding text:', errorMsg);
+      setError(errorMsg);
+    }
   };
 
-  // Add new image element
+  // Add image
   const handleAddImage = (imageDataUrl: string) => {
-    if (!fabricCanvasRef.current || !configuration) return;
-
-    const elementId = generateElementId('image');
-    const imageElement: ImageElement = {
-      id: elementId,
-      type: 'image',
-      src: imageDataUrl,
-      position: { x: 50, y: 50 },
-      dimensions: { width: 150, height: 150 },
-      rotation: 0,
-      opacity: 1,
-    };
-
-    addElement(imageElement);
-    addImageToCanvas(fabricCanvasRef.current, imageElement);
-  };
-
-  // Delete selected element
-  const handleDeleteSelected = () => {
-    if (!fabricCanvasRef.current) return;
-
-    const canvas = fabricCanvasRef.current;
-    const activeObject = canvas.getActiveObject();
-
-    if (activeObject) {
-      const elementId = (activeObject as any).elementId;
-      if (elementId) {
-        removeElement(elementId);
-        canvas.remove(activeObject);
-        canvas.renderAll();
+    try {
+      if (!fabricCanvasRef.current || !configuration) {
+        setError('Canvas not ready');
+        return;
       }
+
+      const elementId = generateElementId('image');
+      const imageElement: ImageElement = {
+        id: elementId,
+        type: 'image',
+        src: imageDataUrl,
+        position: { x: 50, y: 50 },
+        dimensions: { width: 150, height: 150 },
+        rotation: 0,
+        opacity: 1,
+      };
+
+      addElement(imageElement);
+      console.log('Image element added to store');
+    } catch (err) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      console.error('Error adding image:', errorMsg);
+      setError(errorMsg);
     }
   };
 
-  // Expose fabricCanvas through ref if needed
+  // Delete selected
+  const handleDeleteSelected = () => {
+    try {
+      if (!fabricCanvasRef.current) return;
+
+      const activeObject = fabricCanvasRef.current.getActiveObject();
+      if (activeObject) {
+        const elementId = (activeObject as any).elementId;
+        if (elementId) {
+          removeElement(elementId);
+          fabricCanvasRef.current.remove(activeObject);
+          fabricCanvasRef.current.renderAll();
+        }
+      }
+    } catch (err) {
+      console.error('Error deleting:', err);
+    }
+  };
+
+  // Clear all
+  const handleClear = () => {
+    try {
+      if (!fabricCanvasRef.current) return;
+      fabricCanvasRef.current.clear();
+    } catch (err) {
+      console.error('Error clearing:', err);
+    }
+  };
+
+  // Expose ref
   useEffect(() => {
     if (ref && typeof ref === 'object') {
       ref.current = fabricCanvasRef.current;
     }
-  }, [ref]);
-
-  // Clear all elements
-  const handleClear = () => {
-    if (!fabricCanvasRef.current) return;
-    const canvas = fabricCanvasRef.current;
-    canvas.clear();
-    canvas.renderAll();
-  };
+  }, [ref, isInitialized]);
 
   return (
     <div className="canvas-2d-container">
@@ -295,37 +336,17 @@ export const Canvas2D = forwardRef<any, Canvas2DProps>(function Canvas2D({ width
       )}
       
       <div className="canvas-toolbar">
-        <button
-          onClick={() => handleAddText()}
-          disabled={disabled}
-          className="toolbar-btn"
-          title="Add Text"
-        >
-          <span>+ Text</span>
+        <button onClick={handleAddText} disabled={disabled} className="toolbar-btn">
+          + Text
         </button>
-        <button
-          onClick={() => document.getElementById('image-upload')?.click()}
-          disabled={disabled}
-          className="toolbar-btn"
-          title="Add Image"
-        >
-          <span>+ Image</span>
+        <button onClick={() => document.getElementById('image-upload')?.click()} disabled={disabled} className="toolbar-btn">
+          + Image
         </button>
-        <button
-          onClick={handleDeleteSelected}
-          disabled={disabled}
-          className="toolbar-btn toolbar-btn-danger"
-          title="Delete Selected"
-        >
-          <span>Delete</span>
+        <button onClick={handleDeleteSelected} disabled={disabled} className="toolbar-btn toolbar-btn-danger">
+          Delete
         </button>
-        <button
-          onClick={handleClear}
-          disabled={disabled}
-          className="toolbar-btn toolbar-btn-danger"
-          title="Clear All"
-        >
-          <span>Clear All</span>
+        <button onClick={handleClear} disabled={disabled} className="toolbar-btn toolbar-btn-danger">
+          Clear All
         </button>
 
         <input
@@ -338,8 +359,15 @@ export const Canvas2D = forwardRef<any, Canvas2DProps>(function Canvas2D({ width
             if (file) {
               const reader = new FileReader();
               reader.onload = (event) => {
-                const imageDataUrl = event.target?.result as string;
-                handleAddImage(imageDataUrl);
+                const dataUrl = event.target?.result as string;
+                // Defer to next macrotask to ensure browser has settled after file dialog
+                setTimeout(() => {
+                  handleAddImage(dataUrl);
+                }, 0);
+              };
+              reader.onerror = () => {
+                console.error('FileReader error:', reader.error);
+                setError('Failed to read file');
               };
               reader.readAsDataURL(file);
             }
@@ -351,9 +379,7 @@ export const Canvas2D = forwardRef<any, Canvas2DProps>(function Canvas2D({ width
         <canvas
           ref={canvasRef}
           className="fabric-canvas"
-          width={width}
-          height={height}
-          style={{ maxWidth: '100%', height: 'auto', display: 'block' }}
+          style={{ display: 'block', border: '1px solid #ddd' }}
         />
       </div>
 
@@ -366,3 +392,5 @@ export const Canvas2D = forwardRef<any, Canvas2DProps>(function Canvas2D({ width
     </div>
   );
 });
+
+export default Canvas2D;

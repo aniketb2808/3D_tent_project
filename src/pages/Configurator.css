@@ -139,11 +139,12 @@
   width: 320px;
   background: var(--color-bg);
   border-right: 1px solid var(--color-border);
-  display: flex;
+  display: flex !important;
   flex-direction: column;
   overflow-y: auto;
   transition: transform var(--transition-base), width var(--transition-base);
   flex-shrink: 0;
+  visibility: visible !important;
 }
 
 .configurator-sidebar.collapsed {
@@ -260,25 +261,30 @@
 /* Main Content */
 .configurator-main {
   flex: 1;
-  display: flex;
+  display: flex !important;
   flex-direction: column;
   overflow: hidden;
   gap: var(--spacing-md);
   padding: var(--spacing-md);
   min-width: 0;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
 }
 
 /* Editor Container */
 .editor-container {
   flex: 1;
-  display: flex;
+  display: flex !important;
   gap: var(--spacing-md);
   overflow: hidden;
-  min-height: 0;
+  min-height: 400px;
+  visibility: visible !important;
+  background: transparent;
 }
 
 .editor-pane {
-  display: flex;
+  display: flex !important;
   flex-direction: column;
   gap: var(--spacing-sm);
   background: var(--color-bg);
@@ -286,6 +292,9 @@
   box-shadow: var(--shadow-sm);
   overflow: hidden;
   border: 1px solid var(--color-border);
+  visibility: visible !important;
+  min-height: 400px;
+  flex-basis: auto;
 }
 
 .editor-pane.full {
@@ -323,6 +332,8 @@
   overflow: hidden;
   position: relative;
   min-height: 300px;
+  display: block !important;
+  visibility: visible !important;
 }
 
 /* Summary Panel */
