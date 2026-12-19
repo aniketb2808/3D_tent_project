@@ -1,0 +1,107 @@
+.embed-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Dark Theme */
+.embed-wrapper.embed-dark-theme {
+  --color-bg: #1f2937;
+  --color-bg-secondary: #111827;
+  --color-bg-tertiary: #0f172a;
+  --color-text: #f3f4f6;
+  --color-text-secondary: #d1d5db;
+  --color-text-tertiary: #9ca3af;
+  --color-border: #374151;
+  --color-border-light: #1f2937;
+}
+
+.embed-wrapper.embed-dark-theme .configurator-wrapper {
+  background: var(--color-bg-tertiary);
+  color: var(--color-text);
+}
+
+.embed-wrapper.embed-dark-theme .configurator-header,
+.embed-wrapper.embed-dark-theme .configurator-sidebar,
+.embed-wrapper.embed-dark-theme .editor-pane,
+.embed-wrapper.embed-dark-theme .summary-panel,
+.embed-wrapper.embed-dark-theme .tab-content {
+  background: var(--color-bg);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+
+.embed-wrapper.embed-dark-theme input,
+.embed-wrapper.embed-dark-theme select,
+.embed-wrapper.embed-dark-theme textarea,
+.embed-wrapper.embed-dark-theme button:not(.btn-add-to-cart.primary):not(.checkout-btn) {
+  background: var(--color-bg-secondary);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+
+.embed-wrapper.embed-dark-theme .mode-btn.active,
+.embed-wrapper.embed-dark-theme .tab-btn.active {
+  background: var(--color-bg-secondary);
+}
+
+/* Compact Mode */
+.embed-wrapper.embed-compact .configurator-header {
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.embed-wrapper.embed-compact .header-left h1 {
+  font-size: var(--font-size-lg);
+}
+
+.embed-wrapper.embed-compact .sidebar-header {
+  padding: var(--spacing-md);
+}
+
+.embed-wrapper.embed-compact .tab-btn {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: var(--font-size-xs);
+}
+
+.embed-wrapper.embed-compact .pane-header {
+  padding: var(--spacing-sm);
+}
+
+.embed-wrapper.embed-compact .summary-panel {
+  padding: var(--spacing-md);
+  gap: var(--spacing-sm);
+}
+
+/* Hide Header */
+.embed-wrapper.embed-hide-header .configurator-header {
+  display: none;
+}
+
+.embed-wrapper.embed-hide-header .configurator-wrapper {
+  height: 100vh;
+}
+
+/* Hide Pricing */
+.embed-wrapper.embed-hide-pricing .tab-btn:nth-child(3) {
+  display: none;
+}
+
+/* Responsive adjustments for embedded context */
+@media (max-width: 1200px) {
+  .embed-wrapper.embed-compact .configurator-layout {
+    flex-direction: column;
+    max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .embed-wrapper.embed-compact {
+    --spacing-lg: 12px;
+    --spacing-md: 8px;
+  }
+
+  .embed-wrapper.embed-compact .configurator-header {
+    gap: var(--spacing-sm);
+  }
+}

@@ -1,0 +1,198 @@
+/* Color Picker Styles */
+
+.color-picker-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.color-picker-placeholder {
+  color: #999;
+  text-align: center;
+  padding: 32px 16px;
+  font-style: italic;
+}
+
+/* Color Section */
+.color-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.color-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.color-control label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Color Input Group */
+.color-input-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-input {
+  width: 50px;
+  height: 40px;
+  border: 2px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  padding: 2px;
+  transition: border-color 0.2s ease;
+}
+
+.color-input:hover {
+  border-color: #999;
+}
+
+.color-input:focus {
+  outline: none;
+  border-color: #007bff;
+}
+
+.color-value {
+  flex: 1;
+  padding: 8px 12px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* Color Presets */
+.color-presets {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.color-preset {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 2px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  padding: 0;
+  background: none;
+}
+
+.color-preset:hover {
+  transform: scale(1.1);
+  border-color: #333;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.color-preset:active {
+  transform: scale(0.95);
+}
+
+/* Color Preview Section */
+.color-preview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.color-preview-section label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Tent Preview */
+.tent-preview {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  gap: 8px;
+  aspect-ratio: 2;
+  background: #f8f9fa;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 8px;
+  overflow: hidden;
+}
+
+.tent-preview-part {
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  transition: background-color 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(0, 0, 0, 0.3);
+}
+
+.tent-outer {
+  grid-column: 1 / 3;
+}
+
+.tent-inner {
+  grid-column: 1 / 3;
+}
+
+.tent-legs {
+  /* Takes one cell */
+}
+
+.tent-mechanism {
+  /* Takes one cell */
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .color-picker-container {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .color-section {
+    gap: 12px;
+  }
+
+  .color-control {
+    gap: 6px;
+  }
+
+  .color-presets {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .color-preset {
+    min-height: 36px;
+  }
+}
+
+@media (max-width: 480px) {
+  .color-presets {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .tent-preview {
+    aspect-ratio: auto;
+    min-height: 100px;
+  }
+}
